@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NORTH SECTOR GENERATION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(155deg, #facc15 0%, #84cc16 48%, #15803d 100%);
+      --card-bg: #ffffff;
+      --card-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #0f172a;
+      --shadow: 4px 4px 0px #0f172a;
+      --accent: #15803d;
+      --accent-2: #facc15;
+      --header-bg: #0f1f14;
+      --header-text: #f8fafc;
+      --clock-text: #4ade80;
+      --badge-dark: #0f172a;
+      --danger: #dc2626;
+      --info: #0284c7;
+    }
+
+    [data-theme="dark"] {
+      --bg-grad: linear-gradient(155deg, #090f0b 0%, #0f1f14 55%, #111827 100%);
+      --card-bg: #162019;
+      --card-soft: #1f2d24;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --border: #4ade80;
+      --shadow: 3px 3px 0px #050a07;
+      --accent: #22c55e;
+      --accent-2: #facc15;
+      --header-bg: #070e09;
+      --header-text: #f8fafc;
+      --clock-text: #4ade80;
+      --badge-dark: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    .app-wrap { max-width: 500px; margin: 0 auto; padding: 10px; }
+
+    /* Card Style */
+    .card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Title Brand */
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    /* Frozen Header */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 3px solid var(--accent-2);
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hdr-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: #4ade80;
+    }
+    .role-pill {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--accent-2);
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+    .hdr-clock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .clock-box {
+      background: #0a140d;
+      border: 1.5px solid #22c55e;
+      border-radius: 10px;
+      padding: 5px 10px;
+      flex: 1;
+    }
+    .clock-date { font-size: 0.65rem; color: #cbd5e1; font-weight: 600; }
+    .clock-time { font-family: monospace; font-size: 1.05rem; font-weight: 800; color: var(--clock-text); }
+
+    /* Marquee */
+    .marquee-wrap {
+      margin-top: 8px;
+      background: #0a140d;
+      border: 1.5px solid #22c55e;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 3px 6px;
+    }
+    .marquee-badge {
+      background: var(--accent-2);
+      color: #0f172a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .marquee-text {
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      flex: 1;
+    }
+    .marquee-text span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scrollMarquee 18s linear infinite;
+    }
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Buttons */
+    .btn {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform .1s;
+    }
+    .btn:active { transform: translate(1px, 1px); }
+    .btn-green { background: #15803d; color: #fff; border-color: #0f172a; }
+    .btn-yellow { background: #facc15; color: #0f172a; border-color: #0f172a; }
+    .btn-red { background: #dc2626; color: #fff; border-color: #0f172a; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-light { background: var(--card-soft); color: var(--text); }
+    .btn-block { width: 100%; padding: 11px; font-size: 0.9rem; }
+
+    /* Dropdown Menu */
+    .menu-wrap { position: relative; }
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 108%;
+      background: var(--card-bg);
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      min-width: 210px;
+      z-index: 1100;
+      overflow: hidden;
+    }
+    .menu-dropdown.open { display: block; }
+    .menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(148,163,184,0.25);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover, .menu-item.active { background: #dcfce7; color: #14532d; }
+
+    /* Inputs */
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    label { font-size: 0.78rem; font-weight: 700; color: var(--muted); display: block; margin-top: 8px; }
+
+    /* Stat Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .stat-card.highlight { background: #0f1f14; color: #facc15; }
+    .stat-label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; opacity: 0.85; }
+    .stat-val { font-size: 1rem; font-weight: 800; margin-top: 3px; }
+
+    /* Scrollable Tables */
+    .table-scroll {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 360px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+      background: var(--card-bg);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 7px;
+      text-align: left;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    td {
+      padding: 7px;
+      border-bottom: 1px solid rgba(148,163,184,0.3);
+      white-space: nowrap;
+    }
+    .text-right { text-align: right; }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: #0f172a;
+      color: #facc15;
+    }
+    .tag-ok { background: #dcfce7; color: #166534; }
+    .tag-no { background: #fee2e2; color: #991b1b; }
+
+    /* Login Tabs */
+    .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    .tab-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 2.5px solid #0f172a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-admin { background: #15803d; color: #fff; }
+    .tab-anggota { background: #facc15; color: #0f172a; }
+    .tab-btn.inactive { opacity: 0.55; }
+
+    /* Hidden & Page Views */
+    .hidden { display: none !important; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    .copyright { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 6px; }
+    .section-title { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+    .section-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+    .rekap-3yr-card {
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 1rem; z-index: 2000;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading-overlay">Memuat data NORTH SECTOR GENERATION...</div>
+
+<!-- ==================== HALAMAN LOGIN ==================== -->
+<div id="loginView" class="app-wrap hidden">
+  <div class="card">
+    <div style="background:#0a140d; border:2px solid #22c55e; border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-size:0.62rem; color:#4ade80; font-weight:800;">● LIVE UPDATE</div>
+        <div id="loginDate" style="font-size:0.8rem; color:#fff; font-weight:700;">-</div>
+      </div>
+      <div id="loginTime" style="font-family:monospace; font-size:1.35rem; font-weight:800; color:#4ade80;">00.00.00</div>
+    </div>
+
+    <div class="marquee-wrap" style="margin-top:10px;">
+      <div class="marquee-badge">INFO</div>
+      <div class="marquee-text"><span id="loginMarquee">Memuat informasi...</span></div>
+    </div>
+
+    <div style="margin:14px 0 4px;">
+      <div class="brand-title">NORTH SECTOR GENERATION</div>
+      <div class="copyright">© Copy Right Bendahara North Sector Generation</div>
+    </div>
+
+    <div class="login-tabs">
+      <button id="btnTabAdmin" class="tab-btn tab-admin inactive" onclick="switchLoginTab('admin')">
+        VERSI ADMIN<br><small>AKSES PENUH</small>
+      </button>
+      <button id="btnTabAnggota" class="tab-btn tab-anggota" onclick="switchLoginTab('anggota')">
+        VERSI ANGGOTA<br><small>TANPA PASSWORD</small>
+      </button>
+    </div>
+
+    <div id="boxAnggota" style="background:#fef9c3; color:#0f172a; border:2px solid #0f172a; border-radius:12px; padding:12px;">
+      <div style="font-size:0.8rem; font-weight:700; margin-bottom:8px;">Akses Transparansi Anggota:</div>
+      <div style="font-size:0.75rem; margin-bottom:10px;">Menampilkan <b>Dashboard, Daftar Kaos, Daftar Harga Kaos, Rinci, dan Riwayat Transaksi</b> tanpa password.</div>
+      <button class="btn btn-yellow btn-block" onclick="loginAsAnggota()">MASUK SEBAGAI ANGGOTA</button>
+    </div>
+
+    <div id="boxAdmin" class="hidden" style="background:#dcfce7; color:#0f172a; border:2px solid #0f172a; border-radius:12px; padding:12px;">
+      <label style="color:#14532d; margin-top:0;">Password Admin (dari sheet Pengaturan B2)</label>
+      <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin...">
+      <div id="loginError" style="color:#dc2626; font-size:0.75rem; font-weight:700; margin-top:6px;"></div>
+      <button class="btn btn-green btn-block" style="margin-top:10px;" onclick="loginAsAdmin()">MASUK SEBAGAI ADMIN</button>
+    </div>
+
+    <div style="margin-top:14px; background:var(--card-soft); border:2px solid var(--border); border-radius:12px; padding:10px;">
+      <div style="font-size:0.78rem; font-weight:800; margin-bottom:6px;">PETUNJUK PENGGUNAAN</div>
+      <ol id="loginPetunjuk" style="padding-left:18px; font-size:0.74rem; line-height:1.5; color:var(--muted);"></ol>
+    </div>
+    <div style="text-align:center; font-size:0.7rem; color:var(--muted); margin-top:10px;">
+      Auto-logout aktif jika tidak ada kegiatan selama 3 menit.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APLIKASI UTAMA ==================== -->
+<div id="appView" class="hidden">
+  <!-- HEADER DIBEKUKAN -->
+  <header class="sticky-header">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-title">NORTH SECTOR GENERATION</div>
+        <span id="roleBadge" class="role-pill">ANGGOTA</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="btn btn-light" style="padding:5px 8px;" onclick="toggleTheme()" title="Mode Gelap/Terang">🌓</button>
+        <div class="menu-wrap">
+          <button class="btn btn-yellow" onclick="toggleMenuDropdown()">MENU ▾</button>
+          <div id="menuDropdown" class="menu-dropdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hdr-clock-row">
+      <div class="clock-box">
+        <div id="hdrDate" class="clock-date">-</div>
+        <div id="hdrTime" class="clock-time">00.00.00</div>
+      </div>
+      <button class="btn btn-green" onclick="loadData()">Refresh</button>
+      <button class="btn btn-yellow" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="marquee-wrap">
+      <div class="marquee-badge">INFORMASI</div>
+      <div class="marquee-text"><span id="hdrMarquee">-</span></div>
+    </div>
+  </header>
+
+  <main class="app-wrap">
+
+    <!-- 1. DASHBOARD -->
+    <section id="sec-dashboard" class="page-section active">
+      <div class="card">
+        <div class="section-title">Filter Tahun — SYNC REALTIME</div>
+        <div class="section-sub">Tersimpan otomatis di sheet Pengaturan (C2)</div>
+        <select id="dashTahunSelect" onchange="onChangeDashTahun()"></select>
+
+        <div class="grid-2" style="margin-top:12px; margin-bottom:0;">
+          <div class="stat-card" style="background:#dcfce7; color:#0f172a;">
+            <div class="stat-label">INPUT HARI INI (<span id="lblTodayDate">-</span>)</div>
+            <div class="stat-val" id="valHariIni">Rp 0</div>
+          </div>
+          <div class="stat-card" style="background:#fef9c3; color:#0f172a;">
+            <div class="stat-label">INPUT BULAN INI (<span id="lblThisMonth">-</span>)</div>
+            <div class="stat-val" id="valBulanIni">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Semua Data -->
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="stat-label">TOTAL MASUK (SEMUA DATA)</div>
+          <div class="stat-val" id="totAllMasuk">Rp 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TOTAL KELUAR (SEMUA DATA)</div>
+          <div class="stat-val" id="totAllKeluar">Rp 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TOTAL DONATUR (SEMUA DATA)</div>
+          <div class="stat-val" id="totAllDonatur">Rp 0</div>
+        </div>
+        <div class="stat-card highlight">
+          <div class="stat-label">TOTAL KAS (SEMUA DATA)</div>
+          <div class="stat-val" id="totAllKas">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Rekap 3 Tahun Terbaru (Kartu ke bawah) -->
+      <div class="card">
+        <div class="section-title">Rekap 3 Tahun Terbaru</div>
+        <div class="section-sub">Masuk • Donatur • Keluar • Sisa Kas • Jumlah Transaksi</div>
+        <div id="rekap3TahunContainer"></div>
+      </div>
+
+      <!-- Rekap Perbulan (Ada Download PDF) -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="section-title">Rekap Perbulan</div>
+            <div class="section-sub">Filter tahun SYNC REALTIME</div>
+          </div>
+          <button class="btn btn-red" onclick="downloadRekapBulanPDF()">PDF</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Kategori</th><th>Tahun</th><th>Bulan</th><th class="text-right">Nominal</th></tr></thead>
+            <tbody id="tblRekapBulan"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px; font-weight:800; text-align:right; font-size:0.85rem;" id="totRekapBulan">Total: Rp 0</div>
+      </div>
+
+      <!-- Rekap Pertanggal (Tanpa Download) -->
+      <div class="card">
+        <div class="section-title">Rekap Pertanggal</div>
+        <div class="section-sub">Filter tahun SYNC REALTIME (tanpa unduh PDF)</div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Kategori</th><th>Tanggal</th><th>Tahun</th><th class="text-right">Nominal</th></tr></thead>
+            <tbody id="tblRekapTanggal"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px; font-weight:800; text-align:right; font-size:0.85rem;" id="totRekapTanggal">Total: Rp 0</div>
+      </div>
+
+      <!-- Cari Data Berdasarkan Nama & Tahun (Tanpa Download) -->
+      <div class="card">
+        <div class="section-title">Cari Data Berdasarkan Nama & Tahun</div>
+        <div class="section-sub">Menampilkan Tanggal, Tahun, Nama, dan Nominal (tanpa fitur download)</div>
+        <label>Pilih Nama (Master Nama)</label>
+        <select id="cariNamaSelect" onchange="renderCariNama()"></select>
+        <label>Pilih Tahun</label>
+        <select id="cariTahunSelect" onchange="renderCariNama()"></select>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Tahun</th><th>Nama</th><th class="text-right">Nominal</th></tr></thead>
+            <tbody id="tblCariNama"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:8px; font-weight:800; text-align:right; font-size:0.88rem;" id="totCariNama">Total Nominal Pencarian: Rp 0</div>
+      </div>
+    </section>
+
+    <!-- 2. DAFTAR ANGGOTA (ADMIN) -->
+    <section id="sec-anggota" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Daftar Anggota</div>
+          <button class="btn btn-red" onclick="downloadAnggotaPDF()">PDF</button>
+        </div>
+        <label>Filter Tahun</label>
+        <select id="anggotaTahunSelect" onchange="renderAnggota()"></select>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Total Iuran</div><div class="stat-val" id="totAnggotaIuran">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Kurang</div><div class="stat-val" id="totAnggotaKurang">Rp 0</div></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tahun</th><th>Nama</th><th class="text-right">Iuran</th><th class="text-right">Total</th><th class="text-right">Kurang</th><th>Status</th></tr></thead>
+            <tbody id="tblAnggota"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DAFTAR KAOS -->
+    <section id="sec-kaos" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Daftar Kaos</div>
+          <button class="btn btn-red" onclick="downloadKaosPDF()">PDF</button>
+        </div>
+        <label>Filter Tahun</label>
+        <select id="kaosTahunSelect" onchange="renderKaos()"></select>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Total Harga</div><div class="stat-val" id="totKaosHarga">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Bayar</div><div class="stat-val" id="totKaosBayar">Rp 0</div></div>
+        </div>
+        <div class="stat-card" style="margin-top:8px;"><div class="stat-label">Total Kurang</div><div class="stat-val" id="totKaosKurang">Rp 0</div></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tahun</th><th>Pemesan</th><th>Ukuran</th><th class="text-right">Harga</th><th class="text-right">Total</th><th class="text-right">Kurang</th><th>Status</th></tr></thead>
+            <tbody id="tblKaos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DAFTAR HARGA KAOS -->
+    <section id="sec-harga-kaos" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Daftar Harga Kaos (Tahun Terbaru)</div>
+          <button class="btn btn-red" onclick="downloadHargaKaosPDF()">PDF</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tahun</th><th>Ukuran</th><th class="text-right">Harga</th><th>Keterangan</th></tr></thead>
+            <tbody id="tblHargaKaos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RINCI -->
+    <section id="sec-rinci" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Rinci Keuangan</div>
+          <button class="btn btn-red" onclick="downloadRinciPDF()">PDF</button>
+        </div>
+        <label>Filter Tahun</label>
+        <select id="rinciTahunSelect" onchange="renderRinci()"></select>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Total Masuk</div><div class="stat-val" id="rinciTotMasuk">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Donatur</div><div class="stat-val" id="rinciTotDonatur">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Total Keluar</div><div class="stat-val" id="rinciTotKeluar">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Sisa Kas</div><div class="stat-val" id="rinciSisaKas">Rp 0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Rincian Masuk</div>
+        <div class="table-scroll"><table><thead><tr><th>No</th><th>Nama</th><th class="text-right">Nominal</th></tr></thead><tbody id="tblRinciMasuk"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Rincian Donatur</div>
+        <div class="table-scroll"><table><thead><tr><th>No</th><th>Nama Donatur</th><th class="text-right">Nominal</th></tr></thead><tbody id="tblRinciDonatur"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Rincian Keluar</div>
+        <div class="table-scroll"><table><thead><tr><th>No</th><th>Kebutuhan</th><th>Golongan</th><th class="text-right">Nominal</th></tr></thead><tbody id="tblRinciKeluar"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- 6. RIWAYAT TRANSAKSI -->
+    <section id="sec-riwayat" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Riwayat Transaksi</div>
+          <button class="btn btn-red" onclick="downloadRiwayatPDF('riwayat')">PDF</button>
+        </div>
+        <label>Filter Tahun</label>
+        <select id="riwTahunSelect" onchange="renderRiwayat()"></select>
+        <label>Filter Kategori</label>
+        <select id="riwKategoriSelect" onchange="renderRiwayat()"></select>
+        <label>Cari Teks</label>
+        <input type="text" id="riwSearchInput" placeholder="Cari nama, kebutuhan, donatur..." oninput="renderRiwayat()">
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Masuk</div><div class="stat-val" id="riwTotMasuk">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Donatur</div><div class="stat-val" id="riwTotDonatur">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Keluar</div><div class="stat-val" id="riwTotKeluar">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Sisa Kas</div><div class="stat-val" id="riwSisaKas">Rp 0</div></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="theadRiwayat"></thead>
+            <tbody id="tblRiwayat"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. HUTANG (ADMIN ONLY) -->
+    <section id="sec-hutang" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Data Hutang (Khusus Admin)</div>
+          <button class="btn btn-red" onclick="downloadHutangPDF()">PDF</button>
+        </div>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Total Hutang</div><div class="stat-val" id="totHutangNilai">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Kas Dashboard - Hutang</div><div class="stat-val" id="totKasKurangHutang">Rp 0</div></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Nama Hutang</th><th>Jenis Transaksi</th><th class="text-right">Nominal</th><th>Status</th></tr></thead>
+            <tbody id="tblHutang"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ARSIP -->
+    <section id="sec-arsip" class="page-section">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="section-title">Arsip Transaksi</div>
+          <button class="btn btn-red" onclick="downloadRiwayatPDF('arsip')">PDF</button>
+        </div>
+        <label>Filter Tahun</label>
+        <select id="arsipTahunSelect" onchange="renderArsip()"></select>
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card"><div class="stat-label">Masuk</div><div class="stat-val" id="arsipTotMasuk">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Donatur</div><div class="stat-val" id="arsipTotDonatur">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Keluar</div><div class="stat-val" id="arsipTotKeluar">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Sisa Kas</div><div class="stat-val" id="arsipSisaKas">Rp 0</div></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="theadArsip"></thead>
+            <tbody id="tblArsip"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. PENGATURAN (ADMIN ONLY) -->
+    <section id="sec-pengaturan" class="page-section">
+      <div class="card">
+        <div class="section-title">Pengaturan Aplikasi</div>
+        <div class="section-sub">Edit langsung sheet Pengaturan (tidak mengubah Transaksi / Hutang)</div>
+        <label>Password Admin (Sel B2)</label>
+        <input type="text" id="setPass">
+        <label>Informasi Berjalan (Sel B3)</label>
+        <textarea id="setInfo" rows="3"></textarea>
+        <label>Salam Tanda Tangan (Sel B4)</label>
+        <input type="text" id="setSalam">
+        <label>Jabatan Tanda Tangan (Sel B5)</label>
+        <input type="text" id="setJabatan">
+        <label>Nama Terang (Sel B6)</label>
+        <input type="text" id="setNamaTerang">
+        <label>Sync Tahun Realtime (Sel C2)</label>
+        <input type="text" id="setSyncTahun">
+        <button class="btn btn-green btn-block" style="margin-top:12px;" onclick="savePengaturan()">SIMPAN PENGATURAN</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  let APP_DATA = null;
+  let CURRENT_ROLE = null; // 'admin' | 'anggota'
+  let IDLE_TIMER = null;
+  const IDLE_LIMIT_MS = 3 * 60 * 1000; // 3 Menit
+
+  function rp(num) {
+    const n = Number(num) || 0;
+    return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  }
+
+  function showLoading(show) {
+    document.getElementById('loading').classList.toggle('hidden', !show);
+  }
+
+  /* JAM DIGITAL REALTIME */
+  function startClock() {
+    const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    function tick() {
+      const now = new Date();
+      const tglStr = hari[now.getDay()] + ', ' + String(now.getDate()).padStart(2,'0') + ' ' + bulan[now.getMonth()] + ' ' + now.getFullYear();
+      const jamStr = String(now.getHours()).padStart(2,'0') + '.' + String(now.getMinutes()).padStart(2,'0') + '.' + String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('loginDate').textContent = tglStr;
+      document.getElementById('loginTime').textContent = jamStr;
+      document.getElementById('hdrDate').textContent = tglStr;
+      document.getElementById('hdrTime').textContent = jamStr;
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /* AUTO LOGOUT 3 MENIT */
+  function resetIdleTimer() {
+    if (!CURRENT_ROLE) return;
+    clearTimeout(IDLE_TIMER);
+    IDLE_TIMER = setTimeout(function () {
+      alert('Tidak ada aktivitas selama 3 menit. Anda otomatis logout.');
+      logout();
+    }, IDLE_LIMIT_MS);
+  }
+  ['click','mousemove','keydown','scroll','touchstart'].forEach(evt => {
+    document.addEventListener(evt, resetIdleTimer, { passive: true });
+  });
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  function switchLoginTab(mode) {
+    document.getElementById('btnTabAdmin').classList.toggle('inactive', mode !== 'admin');
+    document.getElementById('btnTabAnggota').classList.toggle('inactive', mode !== 'anggota');
+    document.getElementById('boxAdmin').classList.toggle('hidden', mode !== 'admin');
+    document.getElementById('boxAnggota').classList.toggle('hidden', mode !== 'anggota');
+  }
+
+  function toggleMenuDropdown() {
+    document.getElementById('menuDropdown').classList.toggle('open');
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.menu-wrap')) {
+      document.getElementById('menuDropdown').classList.remove('open');
+    }
+  });
+
+  /* LOAD DATA DARI BACKEND */
+  function loadData() {
+    showLoading(true);
+    google.script.run.withSuccessHandler(function (res) {
+      APP_DATA = res;
+      applySettingsToUI();
+      populateFilters();
+      if (CURRENT_ROLE) {
+        buildMenu();
+        renderAll();
+      } else {
+        document.getElementById('loginView').classList.remove('hidden');
+      }
+      showLoading(false);
+    }).withFailureHandler(function (err) {
+      showLoading(false);
+      alert('Gagal memuat data: ' + err.message);
+    }).getAppData();
+  }
+
+  function applySettingsToUI() {
+    const s = APP_DATA.settings;
+    document.getElementById('loginMarquee').textContent = s.infoBerjalan || '-';
+    document.getElementById('hdrMarquee').textContent = s.infoBerjalan || '-';
+    const ol = document.getElementById('loginPetunjuk');
+    ol.innerHTML = '';
+    (s.petunjuk || []).forEach(p => {
+      const li = document.createElement('li');
+      li.textContent = p;
+      ol.appendChild(li);
+    });
+    document.getElementById('setPass').value = s.passwordAdmin || '';
+    document.getElementById('setInfo').value = s.infoBerjalan || '';
+    document.getElementById('setSalam').value = s.salamTtd || '';
+    document.getElementById('setJabatan').value = s.jabatanTtd || '';
+    document.getElementById('setNamaTerang').value = s.namaTerang || '';
+    document.getElementById('setSyncTahun').value = s.syncTahun || '';
+  }
+
+  function loginAsAnggota() {
+    CURRENT_ROLE = 'anggota';
+    enterApp();
+  }
+
+  function loginAsAdmin() {
+    const pass = document.getElementById('adminPasswordInput').value;
+    showLoading(true);
+    google.script.run.withSuccessHandler(function (ok) {
+      showLoading(false);
+      if (ok) {
+        document.getElementById('loginError').textContent = '';
+        CURRENT_ROLE = 'admin';
+        enterApp();
+      } else {
+        document.getElementById('loginError').textContent = 'Password admin salah!';
+      }
+    }).verifyAdminPassword(pass);
+  }
+
+  function enterApp() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('roleBadge').textContent = CURRENT_ROLE === 'admin' ? 'LOGIN: ADMIN' : 'LOGIN: ANGGOTA';
+    buildMenu();
+    renderAll();
+    showPage('dashboard');
+    resetIdleTimer();
+  }
+
+  function logout() {
+    CURRENT_ROLE = null;
+    clearTimeout(IDLE_TIMER);
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+  }
+
+  function buildMenu() {
+    const items = CURRENT_ROLE === 'admin'
+      ? [
+          ['dashboard','Dashboard'],
+          ['anggota','Daftar Anggota'],
+          ['kaos','Daftar Kaos'],
+          ['harga-kaos','Daftar Harga Kaos'],
+          ['rinci','Rinci'],
+          ['riwayat','Riwayat Transaksi'],
+          ['hutang','Hutang'],
+          ['arsip','Arsip'],
+          ['pengaturan','Pengaturan']
+        ]
+      : [
+          ['dashboard','Dashboard'],
+          ['kaos','Daftar Kaos'],
+          ['harga-kaos','Daftar Harga Kaos'],
+          ['rinci','Rinci'],
+          ['riwayat','Riwayat Transaksi']
+        ];
+
+    const dd = document.getElementById('menuDropdown');
+    dd.innerHTML = items.map(([id, label]) =>
+      `<button class="menu-item" onclick="showPage('${id}')">${label}</button>`
+    ).join('');
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+    const target = document.getElementById('sec-' + id);
+    if (target) target.classList.add('active');
+    document.getElementById('menuDropdown').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function fillSelect(id, options, firstLabel, selectedVal) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    let html = firstLabel ? `<option value="">${firstLabel}</option>` : '';
+    options.forEach(o => {
+      const s = o === selectedVal ? 'selected' : '';
+      html += `<option value="${o}" ${s}>${o}</option>`;
+    });
+    sel.innerHTML = html;
+  }
+
+  function populateFilters() {
+    const yrs = APP_DATA.tahunList || [];
+    const sync = APP_DATA.settings.syncTahun || '';
+    fillSelect('dashTahunSelect', yrs, 'Semua Tahun', sync);
+    fillSelect('cariTahunSelect', yrs, '-- Semua Tahun --', '');
+    fillSelect('cariNamaSelect', APP_DATA.masterNama || [], '-- Semua Nama --', '');
+    fillSelect('anggotaTahunSelect', yrs, 'Semua Tahun', sync);
+    fillSelect('kaosTahunSelect', yrs, 'Semua Tahun', sync);
+    fillSelect('rinciTahunSelect', yrs, 'Semua Tahun', sync);
+    fillSelect('riwTahunSelect', yrs, 'Semua Tahun', '');
+    fillSelect('arsipTahunSelect', yrs, 'Semua Tahun', '');
+
+    const katList = ['Masuk','Donatur','Keluar','Kaos'];
+    if (CURRENT_ROLE === 'admin') katList.push('Hutang');
+    fillSelect('riwKategoriSelect', katList, 'Semua Kategori', '');
+  }
+
+  function onChangeDashTahun() {
+    const val = document.getElementById('dashTahunSelect').value;
+    APP_DATA.settings.syncTahun = val;
+    google.script.run.updateSyncTahun(val);
+    renderDashboard();
+    renderCariNama();
+  }
+
+  function isDashboardCat(k) {
+    const kl = (k || '').toLowerCase();
+    return kl === 'masuk' || kl === 'donatur' || kl === 'keluar';
+  }
+
+  function getDashboardTotalKas() {
+    let m = 0, d = 0, k = 0;
+    APP_DATA.transaksi.forEach(t => {
+      const cat = t.kategori.toLowerCase();
+      if (cat === 'masuk') m += t.nominal;
+      else if (cat === 'donatur') d += t.nominal;
+      else if (cat === 'keluar') k += t.nominal;
+    });
+    return { m, d, k, kas: (m + d) - k };
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderCariNama();
+    renderAnggota();
+    renderKaos();
+    renderHargaKaos();
+    renderRinci();
+    renderRiwayat();
+    renderArsip();
+    renderHutang();
+  }
+
+  function renderDashboard() {
+    const filterYr = document.getElementById('dashTahunSelect').value;
+    const now = new Date();
+    const todayStr = String(now.getDate()).padStart(2,'0') + '/' + String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear();
+    const thisMonthStr = String(now.getMonth()+1).padStart(2,'0') + '/' + now.getFullYear();
+    document.getElementById('lblTodayDate').textContent = todayStr;
+    document.getElementById('lblThisMonth').textContent = thisMonthStr;
+
+    let hariIni = 0, bulanIni = 0;
+    const mapBulan = {};
+    const mapTgl = {};
+    const mapYr = {};
+
+    APP_DATA.transaksi.forEach(t => {
+      if (!isDashboardCat(t.kategori)) return;
+      // Rekap per tahun (all)
+      if (!mapYr[t.tahun]) mapYr[t.tahun] = { m:0, d:0, k:0, cnt:0 };
+      const c = t.kategori.toLowerCase();
+      if (c === 'masuk') mapYr[t.tahun].m += t.nominal;
+      if (c === 'donatur') mapYr[t.tahun].d += t.nominal;
+      if (c === 'keluar') mapYr[t.tahun].k += t.nominal;
+      mapYr[t.tahun].cnt++;
+
+      if (filterYr && t.tahun !== filterYr) return;
+      if (t.tanggal === todayStr) hariIni += t.nominal;
+      if (t.tanggal.endsWith(thisMonthStr)) bulanIni += t.nominal;
+
+      const blnKey = t.kategori + '|' + t.tahun + '|' + (t.tanggal.slice(3) || '-');
+      mapBulan[blnKey] = (mapBulan[blnKey] || 0) + t.nominal;
+
+      const tglKey = t.kategori + '|' + t.tanggal + '|' + t.tahun;
+      mapTgl[tglKey] = (mapTgl[tglKey] || 0) + t.nominal;
+    });
+
+    const totAll = getDashboardTotalKas();
+    document.getElementById('totAllMasuk').textContent = rp(totAll.m);
+    document.getElementById('totAllDonatur').textContent = rp(totAll.d);
+    document.getElementById('totAllKeluar').textContent = rp(totAll.k);
+    document.getElementById('totAllKas').textContent = rp(totAll.kas);
+    document.getElementById('valHariIni').textContent = rp(hariIni);
+    document.getElementById('valBulanIni').textContent = rp(bulanIni);
+
+    // Rekap 3 Tahun Terbaru
+    const yrKeys = Object.keys(mapYr).sort().reverse().slice(0, 3);
+    document.getElementById('rekap3TahunContainer').innerHTML = yrKeys.map(y => {
+      const o = mapYr[y];
+      const sisa = (o.m + o.d) - o.k;
+      return `<div class="rekap-3yr-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="tag">${y}</span>
+          <span style="font-size:0.72rem; font-weight:800; color:#854d0e; background:#fef9c3; padding:2px 8px; border-radius:99px;">${o.cnt}x Transaksi</span>
+        </div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">Sisa Kas ${y}</div>
+        <div style="font-size:1.15rem; font-weight:800;">${rp(sisa)}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:6px; font-size:0.75rem;">
+          <div style="color:#15803d; font-weight:700;">Masuk: ${rp(o.m)}</div>
+          <div style="color:#0284c7; font-weight:700;">Donatur: ${rp(o.d)}</div>
+          <div style="color:#dc2626; font-weight:700;">Keluar: ${rp(o.k)}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Rekap Perbulan
+    let tbBln = '', sumBln = 0;
+    Object.keys(mapBulan).forEach(k => {
+      const [kat, th, bln] = k.split('|');
+      sumBln += mapBulan[k];
+      tbBln += `<tr><td><span class="tag">${kat}</span></td><td>${th}</td><td>${bln}</td><td class="text-right">${rp(mapBulan[k])}</td></tr>`;
+    });
+    document.getElementById('tblRekapBulan').innerHTML = tbBln || '<tr><td colspan="4">Tidak ada data</td></tr>';
+    document.getElementById('totRekapBulan').textContent = 'Total: ' + rp(sumBln);
+
+    // Rekap Pertanggal
+    let tbTgl = '', sumTgl = 0;
+    Object.keys(mapTgl).forEach(k => {
+      const [kat, tgl, th] = k.split('|');
+      sumTgl += mapTgl[k];
+      tbTgl += `<tr><td><span class="tag">${kat}</span></td><td>${tgl}</td><td>${th}</td><td class="text-right">${rp(mapTgl[k])}</td></tr>`;
+    });
+    document.getElementById('tblRekapTanggal').innerHTML = tbTgl || '<tr><td colspan="4">Tidak ada data</td></tr>';
+    document.getElementById('totRekapTanggal').textContent = 'Total: ' + rp(sumTgl);
+  }
+
+  function renderCariNama() {
+    const nama = document.getElementById('cariNamaSelect').value;
+    const thn = document.getElementById('cariTahunSelect').value || (!nama ? document.getElementById('dashTahunSelect').value : '');
+    let rows = APP_DATA.transaksi.filter(t => {
+      if (thn && t.tahun !== thn) return false;
+      if (nama && t.nama.toLowerCase() !== nama.toLowerCase() && t.donatur.toLowerCase() !== nama.toLowerCase()) return false;
+      return true;
+    });
+    let sum = 0;
+    document.getElementById('tblCariNama').innerHTML = rows.map(r => {
+      sum += r.nominal;
+      const dispNama = r.nama || r.donatur || r.kebutuhan || '-';
+      return `<tr><td>${r.tanggal}</td><td><span class="tag">${r.tahun}</span></td><td>${dispNama}</td><td class="text-right">${rp(r.nominal)}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">Tidak ada data</td></tr>';
+    document.getElementById('totCariNama').textContent = 'Total Nominal Pencarian: ' + rp(sum);
+  }
+
+  function renderAnggota() {
+    const th = document.getElementById('anggotaTahunSelect').value;
+    const rows = APP_DATA.anggota.filter(r => !th || r.tahun === th);
+    let sumI = 0, sumK = 0;
+    document.getElementById('tblAnggota').innerHTML = rows.map(r => {
+      sumI += r.iuran; sumK += r.kurang;
+      const cls = r.status.toLowerCase() === 'lunas' ? 'tag-ok' : 'tag-no';
+      return `<tr><td>${r.tahun}</td><td>${r.nama}</td><td class="text-right">${rp(r.iuran)}</td><td class="text-right">${rp(r.total)}</td><td class="text-right">${rp(r.kurang)}</td><td><span class="tag ${cls}">${r.status}</span></td></tr>`;
+    }).join('');
+    document.getElementById('totAnggotaIuran').textContent = rp(sumI);
+    document.getElementById('totAnggotaKurang').textContent = rp(sumK);
+  }
+
+  function renderKaos() {
+    const th = document.getElementById('kaosTahunSelect').value;
+    const rows = APP_DATA.kaos.filter(r => !th || r.tahun === th);
+    let sumH = 0, sumT = 0, sumK = 0;
+    document.getElementById('tblKaos').innerHTML = rows.map(r => {
+      sumH += r.harga; sumT += r.total; sumK += r.kurang;
+      const cls = r.status.toLowerCase() === 'lunas' ? 'tag-ok' : 'tag-no';
+      return `<tr><td>${r.tahun}</td><td>${r.namaPemesan}</td><td>${r.ukuran}</td><td class="text-right">${rp(r.harga)}</td><td class="text-right">${rp(r.total)}</td><td class="text-right">${rp(r.kurang)}</td><td><span class="tag ${cls}">${r.status}</span></td></tr>`;
+    }).join('');
+    document.getElementById('totKaosHarga').textContent = rp(sumH);
+    document.getElementById('totKaosBayar').textContent = rp(sumT);
+    document.getElementById('totKaosKurang').textContent = rp(sumK);
+  }
+
+  function renderHargaKaos() {
+    const latestYr = APP_DATA.hargaKaos.length ? APP_DATA.hargaKaos[0].tahun : '';
+    const rows = APP_DATA.hargaKaos.filter(r => r.tahun === latestYr);
+    document.getElementById('tblHargaKaos').innerHTML = rows.map(r =>
+      `<tr><td>${r.tahun}</td><td><b>${r.ukuran}</b></td><td class="text-right">${rp(r.harga)}</td><td>${r.keterangan}</td></tr>`
+    ).join('');
+  }
+
+  function renderRinci() {
+    const th = document.getElementById('rinciTahunSelect').value;
+    const rows = APP_DATA.transaksi.filter(t => !th || t.tahun === th);
+    const masuk = [], donatur = [], keluar = [];
+    let sM = 0, sD = 0, sK = 0;
+    rows.forEach(t => {
+      const c = t.kategori.toLowerCase();
+      if (c === 'masuk') { masuk.push(t); sM += t.nominal; }
+      else if (c === 'donatur') { donatur.push(t); sD += t.nominal; }
+      else if (c === 'keluar') { keluar.push(t); sK += t.nominal; }
+    });
+    document.getElementById('rinciTotMasuk').textContent = rp(sM);
+    document.getElementById('rinciTotDonatur').textContent = rp(sD);
+    document.getElementById('rinciTotKeluar').textContent = rp(sK);
+    document.getElementById('rinciSisaKas').textContent = rp((sM + sD) - sK);
+
+    document.getElementById('tblRinciMasuk').innerHTML = masuk.map((r,i)=>`<tr><td>${i+1}</td><td>${r.nama}</td><td class="text-right">${rp(r.nominal)}</td></tr>`).join('');
+    document.getElementById('tblRinciDonatur').innerHTML = donatur.map((r,i)=>`<tr><td>${i+1}</td><td>${r.donatur}</td><td class="text-right">${rp(r.nominal)}</td></tr>`).join('');
+    document.getElementById('tblRinciKeluar').innerHTML = keluar.map((r,i)=>`<tr><td>${i+1}</td><td>${r.kebutuhan}</td><td>${r.golongan}</td><td class="text-right">${rp(r.nominal)}</td></tr>`).join('');
+  }
+
+  function buildRiwayatHeader(isAdmin) {
+    let h = '<tr><th>Tanggal</th><th>Tahun</th><th>Kategori</th><th>Nama</th><th>Donatur</th><th>Kebutuhan</th><th>Golongan</th><th>Pemesan</th>';
+    if (isAdmin) h += '<th>Jenis</th><th>Nama Hutang</th>';
+    h += '<th class="text-right">Nominal</th></tr>';
+    return h;
+  }
+
+  function renderRiwayatTable(rows, theadId, tbodyId, ids) {
+    const isAdmin = CURRENT_ROLE === 'admin';
+    document.getElementById(theadId).innerHTML = buildRiwayatHeader(isAdmin);
+    let sM = 0, sD = 0, sK = 0;
+    const html = rows.map(r => {
+      const c = r.kategori.toLowerCase();
+      if (c === 'masuk') sM += r.nominal;
+      if (c === 'donatur') sD += r.nominal;
+      if (c === 'keluar') sK += r.nominal;
+      let tr = `<tr><td>${r.tanggal}</td><td>${r.tahun}</td><td><span class="tag">${r.kategori}</span></td><td>${r.nama}</td><td>${r.donatur}</td><td>${r.kebutuhan}</td><td>${r.golongan}</td><td>${r.namaPemesan}</td>`;
+      if (isAdmin) tr += `<td>${r.jenisTransaksi}</td><td>${r.namaHutang}</td>`;
+      tr += `<td class="text-right">${rp(r.nominal)}</td></tr>`;
+      return tr;
+    }).join('');
+    document.getElementById(tbodyId).innerHTML = html || '<tr><td colspan="11">Tidak ada data</td></tr>';
+    document.getElementById(ids.m).textContent = rp(sM);
+    document.getElementById(ids.d).textContent = rp(sD);
+    document.getElementById(ids.k).textContent = rp(sK);
+    document.getElementById(ids.s).textContent = rp((sM + sD) - sK);
+  }
+
+  function renderRiwayat() {
+    const isAdmin = CURRENT_ROLE === 'admin';
+    const th = document.getElementById('riwTahunSelect').value;
+    const kat = document.getElementById('riwKategoriSelect').value;
+    const q = document.getElementById('riwSearchInput').value.toLowerCase();
+    const rows = APP_DATA.transaksi.filter(t => {
+      if (!isAdmin && t.kategori.toLowerCase() === 'hutang') return false;
+      if (th && t.tahun !== th) return false;
+      if (kat && t.kategori.toLowerCase() !== kat.toLowerCase()) return false;
+      if (q && !JSON.stringify(t).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    renderRiwayatTable(rows, 'theadRiwayat', 'tblRiwayat', { m:'riwTotMasuk', d:'riwTotDonatur', k:'riwTotKeluar', s:'riwSisaKas' });
+  }
+
+  function renderArsip() {
+    const isAdmin = CURRENT_ROLE === 'admin';
+    const th = document.getElementById('arsipTahunSelect').value;
+    const rows = APP_DATA.transaksi.filter(t => {
+      if (!isAdmin && t.kategori.toLowerCase() === 'hutang') return false;
+      if (th && t.tahun !== th) return false;
+      return true;
+    });
+    renderRiwayatTable(rows, 'theadArsip', 'tblArsip', { m:'arsipTotMasuk', d:'arsipTotDonatur', k:'arsipTotKeluar', s:'arsipSisaKas' });
+  }
+
+  function renderHutang() {
+    let sum = 0;
+    document.getElementById('tblHutang').innerHTML = APP_DATA.hutang.map(r => {
+      sum += r.nominal;
+      return `<tr><td>${r.tanggal}</td><td>${r.namaHutang}</td><td>${r.jenisTransaksi}</td><td class="text-right">${rp(r.nominal)}</td><td>${r.status || '-'}</td></tr>`;
+    }).join('');
+    document.getElementById('totHutangNilai').textContent = rp(sum);
+    const kasDash = getDashboardTotalKas().kas;
+    document.getElementById('totKasKurangHutang').textContent = rp(kasDash - sum);
+  }
+
+  function savePengaturan() {
+    showLoading(true);
+    const payload = {
+      passwordAdmin: document.getElementById('setPass').value,
+      infoBerjalan: document.getElementById('setInfo').value,
+      salamTtd: document.getElementById('setSalam').value,
+      jabatanTtd: document.getElementById('setJabatan').value,
+      namaTerang: document.getElementById('setNamaTerang').value,
+      syncTahun: document.getElementById('setSyncTahun').value
+    };
+    google.script.run.withSuccessHandler(function (newSet) {
+      APP_DATA.settings = newSet;
+      applySettingsToUI();
+      showLoading(false);
+      alert('Pengaturan berhasil disimpan!');
+    }).withFailureHandler(function (err) {
+      showLoading(false);
+      alert('Gagal menyimpan: ' + err.message);
+    }).saveSettings(payload);
+  }
+
+  /* ==================== GENERATOR PDF + TANDA TANGAN ==================== */
+  function createStyledPDF(title, head, body, summaryLines, fileName) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('l', 'mm', 'a4');
+    const s = APP_DATA.settings;
+    const now = new Date();
+    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const tglSekarang = now.getDate() + ' ' + bulan[now.getMonth()] + ' ' + now.getFullYear();
+
+    doc.setFontSize(14);
+    doc.text('NORTH SECTOR GENERATION', 148, 14, { align: 'center' });
+    doc.setFontSize(11);
+    doc.text(title, 148, 21, { align: 'center' });
+
+    doc.autoTable({
+      head: [head],
+      body: body,
+      startY: 27,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [21, 128, 61] }
+    });
+
+    let y = doc.lastAutoTable.finalY + 8;
+    doc.setFontSize(9);
+    (summaryLines || []).forEach(line => {
+      doc.text(line, 14, y);
+      y += 5;
+    });
+
+    const sigX = 230;
+    let sigY = Math.max(y, doc.lastAutoTable.finalY + 12);
+    if (sigY > 170) { doc.addPage(); sigY = 20; }
+    doc.text(tglSekarang, sigX, sigY, { align: 'center' });
+    doc.text(s.salamTtd || 'Hormat Kami,', sigX, sigY + 6, { align: 'center' });
+    doc.text(s.jabatanTtd || 'Bendahara North Sector Generation', sigX, sigY + 11, { align: 'center' });
+    doc.setFont(undefined, 'bold');
+    doc.text(s.namaTerang || 'Bang Uji', sigX, sigY + 28, { align: 'center' });
+    doc.setFont(undefined, 'normal');
+
+    doc.save(fileName + '.pdf');
+  }
+
+  function downloadRekapBulanPDF() {
+    const filterYr = document.getElementById('dashTahunSelect').value || 'Semua';
+    const rows = Array.from(document.querySelectorAll('#tblRekapBulan tr')).map((tr, i) => {
+      const tds = tr.querySelectorAll('td');
+      return [i+1, tds[0].innerText, tds[1].innerText, tds[2].innerText, tds[3].innerText];
+    });
+    createStyledPDF('Rekap Perbulan - ' + filterYr, ['No','Kategori','Tahun','Bulan','Nominal'], rows, [document.getElementById('totRekapBulan').textContent], 'Rekap_Perbulan');
+  }
+
+  function downloadAnggotaPDF() {
+    const th = document.getElementById('anggotaTahunSelect').value || 'Semua';
+    const rows = APP_DATA.anggota.filter(r => !document.getElementById('anggotaTahunSelect').value || r.tahun === th).map((r,i) =>
+      [i+1, r.tahun, r.nama, rp(r.iuran), rp(r.total), rp(r.kurang), r.status]
+    );
+    createStyledPDF('Daftar Anggota - ' + th, ['No','Tahun','Nama','Iuran','Total','Kurang','Status'], rows,
+      ['Total Iuran: ' + document.getElementById('totAnggotaIuran').textContent, 'Total Kurang: ' + document.getElementById('totAnggotaKurang').textContent],
+      'Daftar_Anggota');
+  }
+
+  function downloadKaosPDF() {
+    const th = document.getElementById('kaosTahunSelect').value || 'Semua';
+    const rows = APP_DATA.kaos.filter(r => !document.getElementById('kaosTahunSelect').value || r.tahun === th).map((r,i) =>
+      [i+1, r.tahun, r.namaPemesan, r.ukuran, rp(r.harga), rp(r.total), rp(r.kurang), r.status]
+    );
+    createStyledPDF('Daftar Kaos - ' + th, ['No','Tahun','Pemesan','Ukuran','Harga','Total','Kurang','Status'], rows,
+      ['Total Harga: ' + document.getElementById('totKaosHarga').textContent, 'Total Bayar: ' + document.getElementById('totKaosBayar').textContent, 'Total Kurang: ' + document.getElementById('totKaosKurang').textContent],
+      'Daftar_Kaos');
+  }
+
+  function downloadHargaKaosPDF() {
+    const latestYr = APP_DATA.hargaKaos.length ? APP_DATA.hargaKaos[0].tahun : '';
+    const rows = APP_DATA.hargaKaos.filter(r => r.tahun === latestYr).map((r,i) => [i+1, r.tahun, r.ukuran, rp(r.harga), r.keterangan]);
+    createStyledPDF('Daftar Harga Kaos - ' + latestYr, ['No','Tahun','Ukuran','Harga','Keterangan'], rows, [], 'Daftar_Harga_Kaos');
+  }
+
+  function downloadRinciPDF() {
+    const th = document.getElementById('rinciTahunSelect').value || 'Semua';
+    const rows = [];
+    let no = 1;
+    APP_DATA.transaksi.filter(t => (!document.getElementById('rinciTahunSelect').value || t.tahun === th) && isDashboardCat(t.kategori)).forEach(t => {
+      rows.push([no++, t.kategori, t.nama || t.donatur || t.kebutuhan, t.golongan || '-', rp(t.nominal)]);
+    });
+    createStyledPDF('Rincian Keuangan - ' + th, ['No','Kategori','Nama/Kebutuhan','Golongan','Nominal'], rows,
+      ['Total Masuk: ' + document.getElementById('rinciTotMasuk').textContent, 'Total Donatur: ' + document.getElementById('rinciTotDonatur').textContent, 'Total Keluar: ' + document.getElementById('rinciTotKeluar').textContent, 'Sisa Kas: ' + document.getElementById('rinciSisaKas').textContent],
+      'Rincian_Keuangan');
+  }
+
+  function downloadRiwayatPDF(mode) {
+    const isAdmin = CURRENT_ROLE === 'admin';
+    const head = isAdmin
+      ? ['No','Tanggal','Tahun','Kategori','Nama','Donatur','Kebutuhan','Golongan','Pemesan','Jenis','Hutang','Nominal']
+      : ['No','Tanggal','Tahun','Kategori','Nama','Donatur','Kebutuhan','Golongan','Pemesan','Nominal'];
+    const tbody = document.getElementById(mode === 'arsip' ? 'tblArsip' : 'tblRiwayat');
+    const body = Array.from(tbody.querySelectorAll('tr')).map((tr,i) => [i+1, ...Array.from(tr.querySelectorAll('td')).map(td => td.innerText)]);
+    const sum = [
+      'Masuk: ' + document.getElementById(mode === 'arsip' ? 'arsipTotMasuk' : 'riwTotMasuk').textContent,
+      'Donatur: ' + document.getElementById(mode === 'arsip' ? 'arsipTotDonatur' : 'riwTotDonatur').textContent,
+      'Keluar: ' + document.getElementById(mode === 'arsip' ? 'arsipTotKeluar' : 'riwTotKeluar').textContent,
+      'Sisa Kas: ' + document.getElementById(mode === 'arsip' ? 'arsipSisaKas' : 'riwSisaKas').textContent
+    ];
+    createStyledPDF(mode === 'arsip' ? 'Arsip Transaksi' : 'Riwayat Transaksi', head, body, sum, mode === 'arsip' ? 'Arsip_Transaksi' : 'Riwayat_Transaksi');
+  }
+
+  function downloadHutangPDF() {
+    const rows = APP_DATA.hutang.map((r,i) => [i+1, r.tanggal, r.namaHutang, r.jenisTransaksi, rp(r.nominal), r.status || '-']);
+    createStyledPDF('Laporan Hutang (Admin)', ['No','Tanggal','Nama Hutang','Jenis','Nominal','Status'], rows,
+      ['Total Hutang: ' + document.getElementById('totHutangNilai').textContent, 'Kas Dashboard - Hutang: ' + document.getElementById('totKasKurangHutang').textContent],
+      'Laporan_Hutang');
+  }
+
+  startClock();
+  loadData();
+</script>
+</body>
+</html>
